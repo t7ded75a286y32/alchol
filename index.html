@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Breath Assessment (Novelty)</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #0b0f14;
+      --panel: #101722;
+      --text: #e9eef5;
+      --muted: #9aa7b6;
+      --line: rgba(255,255,255,0.10);
+      --accent: #7aa2ff;
+      --accent2: #59d5c7;
+      --danger: #ff5b7a;
+      --shadow: 0 14px 40px rgba(0,0,0,0.35);
+      --radius: 18px;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(1100px 700px at 20% -20%, rgba(122,162,255,0.22), transparent 60%),
+                  radial-gradient(900px 600px at 90% 10%, rgba(89,213,199,0.16), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+      padding: 18px;
+    }
+
+    .container { max-width: 860px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      margin: 0;
+    }
+    .badge {
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 860px) {
+      .grid { grid-template-columns: 1.2fr 0.8fr; }
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .muted { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .sectionTitle { font-size: 12px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 10px; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    button {
+      font-size: 15px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+    button:hover { background: rgba(255,255,255,0.06); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .primary {
+      border-color: rgba(122,162,255,0.55);
+      background: rgba(122,162,255,0.12);
+    }
+    .primary:hover { background: rgba(122,162,255,0.18); }
+
+    .danger {
+      border-color: rgba(255,91,122,0.55);
+      background: rgba(255,91,122,0.10);
+    }
+
+    /* Live meter */
+    .meterLabel { margin-top: 12px; }
+    .bar {
+      height: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(122,162,255,0.9), rgba(89,213,199,0.9));
+      transition: width 90ms linear;
+    }
+
+    /* Countdown pill */
+    .countdownWrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .countdownPill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      color: rgba(233,238,245,0.9);
+      font-size: 12px;
+      user-select: none;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 999px;
+      background: rgba(89,213,199,0.9);
+      box-shadow: 0 0 0 3px rgba(89,213,199,0.12);
+    }
+    .countNum {
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+    .hidden { display: none !important; }
+
+    /* Score bar (5 segments) */
+    .scoreWrap { margin-top: 14px; }
+    .scoreHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .scoreHeader .label { font-size: 12px; color: var(--muted); }
+    .scoreHeader .value { font-size: 14px; font-weight: 800; }
+
+    .scoreBar {
+      position: relative;
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      transition: filter 120ms ease, opacity 120ms ease;
+    }
+    .seg { height: 100%; transition: opacity 180ms ease, filter 180ms ease; }
+
+    /* Subtle-to-intense palette */
+    .l1 { background: rgba(89,213,199,0.35); }
+    .l2 { background: rgba(89,213,199,0.22); }
+    .l3 { background: rgba(255,255,255,0.16); }
+    .l4 { background: rgba(122,162,255,0.22); }
+    .l5 { background: rgba(255,91,122,0.35); }
+
+    .markerLine {
+      position: absolute;
+      top: -7px;
+      bottom: -7px;
+      width: 2px;
+      background: rgba(233,238,245,0.95);
+      pointer-events: none;
+      transform: translateX(-1px);
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.35);
+      transition: opacity 120ms ease;
+    }
+    .markerDot {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(233,238,245,0.95);
+      transform: translate(-5px, -50%);
+      pointer-events: none;
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.35);
+      transition: opacity 120ms ease;
+    }
+
+    .ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: rgba(154,167,182,0.85);
+      margin-top: 7px;
+      user-select: none;
+    }
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: rgba(154,167,182,0.95);
+    }
+    .legend .item { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.08); }
+
+    /* States:
+       - measuring: gray-out whole scoreBar and hide marker
+       - after result: highlight the segment matching the score
+    */
+    .scoreBar.measuring {
+      filter: grayscale(1) saturate(0);
+      opacity: 0.55;
+    }
+    .scoreBar.measuring .seg { opacity: 0.7; }
+    .scoreBar.measuring .markerLine,
+    .scoreBar.measuring .markerDot { opacity: 0; }
+
+    /* result highlighting */
+    .scoreBar.hasResult .seg { opacity: 0.35; filter: saturate(0.6); }
+    .scoreBar.hasResult .seg.active {
+      opacity: 1;
+      filter: saturate(1.1) brightness(1.08);
+    }
+
+    /* Result headline */
+    .headline {
+      font-size: 22px;
+      font-weight: 850;
+      margin-top: 12px;
+      line-height: 1.25;
+    }
+    .subline { margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+    /* Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4,6,9,0.85);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      z-index: 9999;
+    }
+    .overlay .panel {
+      width: min(560px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(16,23,34,0.98), rgba(10,14,20,0.98));
+      box-shadow: var(--shadow);
+    }
+    .overlay .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .overlay .title2 { margin: 0 0 8px; font-size: 22px; font-weight: 900; }
+    .overlay .subtitle2 { margin: 0 0 12px; color: rgba(233,238,245,0.88); line-height: 1.5; }
+    .overlay .fineprint { margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .overlay .status { margin-top: 10px; font-size: 12px; color: rgba(255,255,255,0.80); }
+  </style>
+</head>
+<body>
+  <!-- Start overlay -->
+  <div id="overlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="panel">
+      <div class="pill">MICROPHONE ACCESS REQUIRED</div>
+      <p class="title2">Breath Assessment (Novelty)</p>
+      <p class="subtitle2">
+        Tap to enable the microphone. Then press <b>Measure</b> to start a 3-second assessment.
+        <br><br>
+        <b>Important:</b> This is a novelty experience. It does <b>not</b> measure real breath odor and is not medical/diagnostic.
+      </p>
+      <button id="tapToStart" class="primary" style="width:100%;">Tap to Continue</button>
+      <div class="fineprint">Works on HTTPS (or localhost). If prompted, allow microphone access.</div>
+      <div class="status" id="overlayStatus"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1 class="title">Breath Assessment</h1>
+      <div class="badge">novelty • audio-based</div>
+    </header>
+
+    <div class="grid">
+      <!-- Main -->
+      <div class="card">
+        <div class="sectionTitle">Controls</div>
+        <div class="row">
+          <button id="measure" class="primary" disabled>Measure (3 seconds)</button>
+          <button id="stop" class="danger" disabled>Stop</button>
+          <span class="muted" id="micState">Microphone: off</span>
+        </div>
+
+        <div class="countdownWrap">
+          <div id="countdownPill" class="countdownPill hidden" aria-live="polite">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Measuring:</span>
+            <span class="countNum" id="countNum">3</span>
+            <span>s</span>
+          </div>
+          <div class="muted" id="countHint">Press “Measure” to start.</div>
+        </div>
+
+        <div class="meterLabel muted">Live input level (visual only)</div>
+        <div class="bar"><div class="fill" id="fill"></div></div>
+
+        <div class="headline" id="result">Ready.</div>
+        <div class="subline" id="detail">No measurement in progress.</div>
+
+        <div class="scoreWrap" aria-label="Score bar">
+          <div class="scoreHeader">
+            <div class="label">Odor score (joke)</div>
+            <div class="value" id="scoreValue">— / 100</div>
+          </div>
+
+          <div class="scoreBar" id="scoreBar" role="img" aria-label="Score from 0 to 100">
+            <div class="seg l1" id="seg1" title="0–19"></div>
+            <div class="seg l2" id="seg2" title="20–39"></div>
+            <div class="seg l3" id="seg3" title="40–59"></div>
+            <div class="seg l4" id="seg4" title="60–79"></div>
+            <div class="seg l5" id="seg5" title="80–100"></div>
+
+            <div class="markerLine" id="scoreMarkerLine" style="left:0%;"></div>
+            <div class="markerDot" id="scoreMarkerDot" style="left:0%;"></div>
+          </div>
+
+          <div class="ticks" aria-hidden="true">
+            <span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span>
+          </div>
+
+          <div class="legend" aria-hidden="true">
+            <div class="item"><span class="swatch" style="background:rgba(89,213,199,0.35)"></span>Level 1</div>
+            <div class="item"><span class="swatch" style="background:rgba(89,213,199,0.22)"></span>Level 2</div>
+            <div class="item"><span class="swatch" style="background:rgba(255,255,255,0.16)"></span>Level 3</div>
+            <div class="item"><span class="swatch" style="background:rgba(122,162,255,0.22)"></span>Level 4</div>
+            <div class="item"><span class="swatch" style="background:rgba(255,91,122,0.35)"></span>Level 5</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side info -->
+      <div class="card">
+        <div class="sectionTitle">Guidance</div>
+        <p class="muted" style="margin-top:0;">
+          Hold the phone about 10–15 cm from your mouth. Exhale steadily (“haaah”) during the 3-second window.
+        </p>
+        <div class="sectionTitle" style="margin-top:14px;">Disclaimer</div>
+        <p class="muted" style="margin-top:0;">
+          This score is generated from microphone audio features (loudness + “hissiness”) and includes randomness.
+          It is entertainment only and not a real odor measurement.
+        </p>
+      </div>
+    </div>
+
+    <p class="muted" style="margin-top:14px;">
+      Tip: If the meter doesn’t move, check browser microphone permission and ensure you are on HTTPS.
+    </p>
+  </div>
+
+<script>
+(() => {
+  const overlay = document.getElementById('overlay');
+  const tapToStart = document.getElementById('tapToStart');
+  const overlayStatus = document.getElementById('overlayStatus');
+
+  const measureBtn = document.getElementById('measure');
+  const stopBtn = document.getElementById('stop');
+  const micState = document.getElementById('micState');
+
+  const fill = document.getElementById('fill');
+  const result = document.getElementById('result');
+  const detail = document.getElementById('detail');
+
+  // Countdown UI
+  const countdownPill = document.getElementById('countdownPill');
+  const countNum = document.getElementById('countNum');
+  const countHint = document.getElementById('countHint');
+
+  // Score UI
+  const scoreBar = document.getElementById('scoreBar');
+  const scoreValue = document.getElementById('scoreValue');
+  const markerLine = document.getElementById('scoreMarkerLine');
+  const markerDot  = document.getElementById('scoreMarkerDot');
+
+  const segEls = [
+    document.getElementById('seg1'),
+    document.getElementById('seg2'),
+    document.getElementById('seg3'),
+    document.getElementById('seg4'),
+    document.getElementById('seg5')
+  ];
+
+  let audioCtx, analyser, stream, src;
+  let timeData, freqData;
+  let rafId = null;
+
+  // Measurement window
+  let measuring = false;
+  let tEnd = 0;
+  let peakRms = 0;
+  let avgCentroid = 0;
+  let centroidSamples = 0;
+
+  // Countdown timer handle
+  let countdownTimer = null;
+
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+
+  function rmsFromTimeDomain(bytes) {
+    let sum = 0;
+    for (let i = 0; i < bytes.length; i++) {
+      const v = (bytes[i] - 128) / 128;
+      sum += v * v;
+    }
+    return Math.sqrt(sum / bytes.length);
+  }
+
+  function spectralCentroid(freqBins, sampleRate) {
+    let num = 0, den = 0;
+    const n = freqBins.length;
+    for (let i = 0; i < n; i++) {
+      const mag = freqBins[i];
+      const f = (i * (sampleRate / 2)) / n;
+      num += f * mag;
+      den += mag;
+    }
+    return den > 0 ? num / den : 0;
+  }
+
+  function vibeText(score) {
+    if (score < 20) return "Low risk (joke)";
+    if (score < 40) return "Moderate (joke)";
+    if (score < 60) return "Noticeable (joke)";
+    if (score < 80) return "High (joke)";
+    return "Severe (joke)";
+  }
+
+  function setScoreUI(score) {
+    scoreValue.textContent = `${score} / 100`;
+    const s = Math.max(0, Math.min(100, score));
+    const left = `${s}%`;
+    markerLine.style.left = left;
+    markerDot.style.left = left;
+    markerDot.title = `Score: ${s}/100`;
+  }
+
+  function clearSegmentHighlight() {
+    segEls.forEach(el => el.classList.remove('active'));
+    scoreBar.classList.remove('hasResult');
+  }
+
+  function highlightSegmentForScore(score) {
+    clearSegmentHighlight();
+    // Determine segment index 0..4
+    // 0: 0-19, 1: 20-39, 2: 40-59, 3: 60-79, 4: 80-100
+    const idx = Math.min(4, Math.floor(Math.max(0, Math.min(99.999, score)) / 20));
+    scoreBar.classList.add('hasResult');
+    segEls[idx].classList.add('active');
+  }
+
+  function setMeasuringUI(isMeasuring) {
+    if (isMeasuring) {
+      scoreBar.classList.add('measuring');
+      countdownPill.classList.remove('hidden');
+      countHint.textContent = "Exhale steadily until the countdown ends.";
+    } else {
+      scoreBar.classList.remove('measuring');
+      countdownPill.classList.add('hidden');
+      countHint.textContent = "Press “Measure” to start.";
+    }
+  }
+
+  function startCountdown(seconds) {
+    // Clear any existing countdown
+    if (countdownTimer) clearInterval(countdownTimer);
+
+    const start = performance.now();
+    const totalMs = seconds * 1000;
+
+    function update() {
+      const elapsed = performance.now() - start;
+      const remaining = Math.max(0, totalMs - elapsed);
+      const sec = Math.ceil(remaining / 1000); // 3..2..1..0
+      countNum.textContent = String(Math.max(0, sec));
+    }
+
+    update();
+    countdownTimer = setInterval(update, 100);
+
+    // Stop timer slightly after completion
+    setTimeout(() => {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+    }, totalMs + 150);
+  }
+
+  function computeScore(peak, centroidHz) {
+    const strength = clamp01(peak * 6);               // 0..1
+    const hiss = clamp01((centroidHz - 700) / 2500);  // 0..1
+    const spice = (Math.random() * 0.18) - 0.09;
+
+    let score = (strength * 55) + (hiss * 35) + ((strength + hiss) * 10 * spice);
+    score = Math.round(Math.max(0, Math.min(100, score)));
+    return score;
+  }
+
+  function loop() {
+    if (!analyser) return;
+
+    analyser.getByteTimeDomainData(timeData);
+    analyser.getByteFrequencyData(freqData);
+
+    const rms = rmsFromTimeDomain(timeData);
+    const centroid = spectralCentroid(freqData, audioCtx.sampleRate);
+
+    // Live meter
+    const pct = Math.min(100, Math.floor(rms * 900));
+    fill.style.width = pct + "%";
+
+    if (measuring) {
+      peakRms = Math.max(peakRms, rms);
+      avgCentroid += centroid;
+      centroidSamples += 1;
+
+      if (performance.now() >= tEnd) {
+        measuring = false;
+
+        const meanCentroid = centroidSamples ? (avgCentroid / centroidSamples) : 0;
+        const score = computeScore(peakRms, meanCentroid);
+
+        setMeasuringUI(false);
+        setScoreUI(score);
+
+        // Highlight corresponding level
+        highlightSegmentForScore(score);
+
+        result.textContent = `Assessment Complete: ${score}/100`;
+        detail.textContent = `${vibeText(score)} • peak=${peakRms.toFixed(3)} • hiss≈${Math.round(meanCentroid)} Hz`;
+
+        measureBtn.disabled = false;
+      }
+    }
+
+    rafId = requestAnimationFrame(loop);
+  }
+
+  async function startMic() {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      }
+    });
+
+    src = audioCtx.createMediaStreamSource(stream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 2048;
+
+    timeData = new Uint8Array(analyser.fftSize);
+    freqData = new Uint8Array(analyser.frequencyBinCount);
+
+    src.connect(analyser);
+
+    micState.textContent = "Microphone: on";
+    stopBtn.disabled = false;
+    measureBtn.disabled = false;
+
+    loop();
+  }
+
+  function startMeasure3s() {
+    if (!audioCtx || !analyser || measuring) return;
+
+    // Reset previous result emphasis
+    clearSegmentHighlight();
+
+    measuring = true;
+    tEnd = performance.now() + 3000;
+    peakRms = 0;
+    avgCentroid = 0;
+    centroidSamples = 0;
+
+    // UI changes
+    setMeasuringUI(true);
+    startCountdown(3);
+
+    result.textContent = "Measuring…";
+    detail.textContent = "Exhale steadily for 3 seconds.";
+    measureBtn.disabled = true;
+
+    // Score text during measurement
+    scoreValue.textContent = "— / 100";
+  }
+
+  function stopAll() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+
+    measuring = false;
+    setMeasuringUI(false);
+
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+
+    if (audioCtx) audioCtx.close();
+    audioCtx = null;
+
+    analyser = null;
+    src = null;
+
+    fill.style.width = "0%";
+    result.textContent = "Ready.";
+    detail.textContent = "No measurement in progress.";
+    scoreValue.textContent = "— / 100";
+    setScoreUI(0);
+    clearSegmentHighlight();
+
+    micState.textContent = "Microphone: off";
+    stopBtn.disabled = true;
+    measureBtn.disabled = true;
+
+    // Bring overlay back to re-enable mic
+    overlay.style.display = "grid";
+    overlayStatus.textContent = "";
+    tapToStart.disabled = false;
+    tapToStart.textContent = "Tap to Continue";
+  }
+
+  // Events
+  tapToStart.addEventListener('click', async () => {
+    tapToStart.disabled = true;
+    tapToStart.textContent = "Requesting microphone…";
+    overlayStatus.textContent = "";
+
+    try {
+      await startMic();
+      overlay.style.display = "none";
+
+      // Ready state (no auto measure)
+      result.textContent = "Ready.";
+      detail.textContent = "Press “Measure” to start.";
+      setScoreUI(0);
+      scoreValue.textContent = "— / 100";
+      clearSegmentHighlight();
+      setMeasuringUI(false);
+
+    } catch (err) {
+      console.error(err);
+      tapToStart.disabled = false;
+      tapToStart.textContent = "Tap to Continue";
+      overlayStatus.textContent =
+        "Microphone permission failed. Please allow microphone access, and ensure you are on HTTPS (or localhost).";
+    }
+  });
+
+  measureBtn.addEventListener('click', startMeasure3s);
+  stopBtn.addEventListener('click', stopAll);
+
+  window.addEventListener('pagehide', () => {
+    try { if (stream) stream.getTracks().forEach(t => t.stop()); } catch {}
+  });
+
+  // Init UI
+  setScoreUI(0);
+  setMeasuringUI(false);
+})();
+</script>
+</body>
+</html>
