@@ -5,286 +5,284 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Breath Assessment (Novelty)</title>
   <style>
-    :root {
-      color-scheme: light;
-      --bg: #0b0f14;
-      --panel: #101722;
-      --text: #e9eef5;
-      --muted: #9aa7b6;
-      --line: rgba(255,255,255,0.10);
-      --accent: #7aa2ff;
-      --accent2: #59d5c7;
-      --danger: #ff5b7a;
-      --shadow: 0 14px 40px rgba(0,0,0,0.35);
-      --radius: 18px;
+    :root{
+      --bg:#0b0f14;
+      --text:#e9eef5;
+      --muted:#9aa7b6;
+      --line:rgba(255,255,255,.10);
+      --shadow:0 14px 40px rgba(0,0,0,.35);
+      --radius:18px;
+
+      --accent:#7aa2ff;
+      --accent2:#59d5c7;
+      --danger:#ff5b7a;
+
+      --panelTop: rgba(16,23,34,.98);
+      --panelBot: rgba(10,14,20,.98);
     }
 
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(1100px 700px at 20% -20%, rgba(122,162,255,0.22), transparent 60%),
-                  radial-gradient(900px 600px at 90% 10%, rgba(89,213,199,0.16), transparent 55%),
-                  var(--bg);
-      color: var(--text);
-      padding: 18px;
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:
+        radial-gradient(1100px 700px at 20% -20%, rgba(122,162,255,0.22), transparent 60%),
+        radial-gradient(900px 600px at 90% 10%, rgba(89,213,199,0.16), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      padding:18px;
+    }
+    .container{max-width:860px;margin:0 auto;}
+
+    header{
+      display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+      margin-top:8px;margin-bottom:14px;
+    }
+    .title{font-size:20px;font-weight:800;letter-spacing:.2px;margin:0;}
+    .badge{
+      font-size:12px;color:var(--muted);
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.03);
+      padding:4px 10px;border-radius:999px;
     }
 
-    .container { max-width: 860px; margin: 0 auto; }
+    .grid{display:grid;grid-template-columns:1fr;gap:12px;}
+    @media(min-width:860px){.grid{grid-template-columns:1.2fr .8fr;}}
 
-    header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 8px;
-      margin-bottom: 14px;
-    }
-    .title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      margin: 0;
-    }
-    .badge {
-      font-size: 12px;
-      color: var(--muted);
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.03);
-      padding: 4px 10px;
-      border-radius: 999px;
+    .card{
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
+    .muted{color:var(--muted);font-size:12px;line-height:1.5;}
+    .sectionTitle{
+      font-size:12px;color:var(--muted);
+      letter-spacing:.12em;text-transform:uppercase;
+      margin:0 0 10px;
     }
-    @media (min-width: 860px) {
-      .grid { grid-template-columns: 1.2fr 0.8fr; }
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+
+    button{
+      font-size:15px;
+      padding:11px 14px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.04);
+      color:var(--text);
+      cursor:pointer;
+      transition:transform .06s ease, background .12s ease, border-color .12s ease;
     }
+    button:hover{background:rgba(255,255,255,0.06);}
+    button:active{transform:translateY(1px);}
+    button:disabled{opacity:.45;cursor:not-allowed;}
 
-    .card {
-      border: 1px solid var(--line);
-      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 16px;
+    .primary{
+      border-color:rgba(122,162,255,0.55);
+      background:rgba(122,162,255,0.12);
     }
-
-    .muted { color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .sectionTitle { font-size: 12px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 10px; }
-
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
-    button {
-      font-size: 15px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.04);
-      color: var(--text);
-      cursor: pointer;
-      transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease;
-    }
-    button:hover { background: rgba(255,255,255,0.06); }
-    button:active { transform: translateY(1px); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .primary {
-      border-color: rgba(122,162,255,0.55);
-      background: rgba(122,162,255,0.12);
-    }
-    .primary:hover { background: rgba(122,162,255,0.18); }
-
-    .danger {
-      border-color: rgba(255,91,122,0.55);
-      background: rgba(255,91,122,0.10);
+    .primary:hover{background:rgba(122,162,255,0.18);}
+    .danger{
+      border-color:rgba(255,91,122,0.55);
+      background:rgba(255,91,122,0.10);
     }
 
     /* Live meter */
-    .meterLabel { margin-top: 12px; }
-    .bar {
-      height: 10px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 8px;
+    .meterLabel{margin-top:12px;}
+    .bar{
+      height:10px;
+      background:rgba(255,255,255,0.06);
+      border:1px solid var(--line);
+      border-radius:999px;
+      overflow:hidden;
+      margin-top:8px;
     }
-    .fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, rgba(122,162,255,0.9), rgba(89,213,199,0.9));
-      transition: width 90ms linear;
-    }
-
-    /* Countdown pill */
-    .countdownWrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .countdownPill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.03);
-      color: rgba(233,238,245,0.9);
-      font-size: 12px;
-      user-select: none;
-    }
-    .dot {
-      width: 8px; height: 8px; border-radius: 999px;
-      background: rgba(89,213,199,0.9);
-      box-shadow: 0 0 0 3px rgba(89,213,199,0.12);
-    }
-    .countNum {
-      font-weight: 900;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-    }
-    .hidden { display: none !important; }
-
-    /* Score bar (5 segments) */
-    .scoreWrap { margin-top: 14px; }
-    .scoreHeader {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .scoreHeader .label { font-size: 12px; color: var(--muted); }
-    .scoreHeader .value { font-size: 14px; font-weight: 800; }
-
-    .scoreBar {
-      position: relative;
-      height: 18px;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.04);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      transition: filter 120ms ease, opacity 120ms ease;
-    }
-    .seg { height: 100%; transition: opacity 180ms ease, filter 180ms ease; }
-
-    /* Subtle-to-intense palette */
-    .l1 { background: rgba(89,213,199,0.35); }
-    .l2 { background: rgba(89,213,199,0.22); }
-    .l3 { background: rgba(255,255,255,0.16); }
-    .l4 { background: rgba(122,162,255,0.22); }
-    .l5 { background: rgba(255,91,122,0.35); }
-
-    .markerLine {
-      position: absolute;
-      top: -7px;
-      bottom: -7px;
-      width: 2px;
-      background: rgba(233,238,245,0.95);
-      pointer-events: none;
-      transform: translateX(-1px);
-      box-shadow: 0 0 0 1px rgba(0,0,0,0.35);
-      transition: opacity 120ms ease;
-    }
-    .markerDot {
-      position: absolute;
-      top: 50%;
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(233,238,245,0.95);
-      transform: translate(-5px, -50%);
-      pointer-events: none;
-      box-shadow: 0 0 0 2px rgba(0,0,0,0.35);
-      transition: opacity 120ms ease;
+    .fill{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, rgba(122,162,255,0.9), rgba(89,213,199,0.9));
+      transition:width 90ms linear;
     }
 
-    .ticks {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: rgba(154,167,182,0.85);
-      margin-top: 7px;
-      user-select: none;
+    /* Countdown */
+    .countdownWrap{display:flex;align-items:center;gap:10px;margin-top:12px;}
+    .countdownPill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.03);
+      color:rgba(233,238,245,0.9);
+      font-size:12px;
+      user-select:none;
     }
-    .legend {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 11px;
-      color: rgba(154,167,182,0.95);
+    .dot{
+      width:8px;height:8px;border-radius:999px;
+      background:rgba(89,213,199,0.9);
+      box-shadow:0 0 0 3px rgba(89,213,199,0.12);
     }
-    .legend .item { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
-    .swatch { width: 10px; height: 10px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.08); }
+    .countNum{font-weight:900;font-size:12px;letter-spacing:0.06em;}
+    .hidden{display:none!important;}
 
-    /* States:
-       - measuring: gray-out whole scoreBar and hide marker
-       - after result: highlight the segment matching the score
-    */
-    .scoreBar.measuring {
-      filter: grayscale(1) saturate(0);
-      opacity: 0.55;
+    /* Big level display */
+    .levelCard{
+      margin-top:14px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px 12px;
+      background:rgba(255,255,255,0.03);
     }
-    .scoreBar.measuring .seg { opacity: 0.7; }
+    .levelBig{
+      font-size:34px;
+      font-weight:950;
+      letter-spacing:.02em;
+      margin:0;
+      line-height:1.1;
+    }
+    .levelName{
+      margin-top:6px;
+      font-size:13px;
+      color:rgba(233,238,245,0.88);
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    .levelMeta{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    /* Level 5 prominent warning */
+    .dangerBanner{
+      margin-top:12px;
+      border-radius:16px;
+      padding:14px 12px;
+      border:1px solid rgba(255,91,122,0.55);
+      background:linear-gradient(180deg, rgba(255,91,122,0.18), rgba(255,91,122,0.08));
+      display:none;
+    }
+    .dangerBanner.show{display:block;}
+    .dangerBanner .big{
+      font-size:26px;
+      font-weight:950;
+      letter-spacing:.02em;
+      margin:0;
+    }
+    .dangerBanner .sub{
+      margin-top:6px;
+      color:rgba(233,238,245,0.9);
+      font-size:13px;
+    }
+
+    /* Score bar */
+    .scoreWrap{margin-top:14px;}
+    .scoreHeader{
+      display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;
+    }
+    .scoreHeader .label{font-size:12px;color:var(--muted);}
+    .scoreHeader .value{font-size:14px;font-weight:800;}
+
+    .scoreBar{
+      position:relative;height:18px;border-radius:999px;overflow:hidden;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.04);
+      display:grid;grid-template-columns:repeat(5,1fr);
+      transition:filter 120ms ease, opacity 120ms ease;
+    }
+    .seg{height:100%;transition:opacity 180ms ease, filter 180ms ease, transform 180ms ease;}
+
+    .l1{background:rgba(89,213,199,0.35);}
+    .l2{background:rgba(89,213,199,0.22);}
+    .l3{background:rgba(255,255,255,0.16);}
+    .l4{background:rgba(122,162,255,0.22);}
+    .l5{background:rgba(255,91,122,0.35);}
+
+    .markerLine{
+      position:absolute;top:-7px;bottom:-7px;width:2px;
+      background:rgba(233,238,245,0.95);
+      pointer-events:none;
+      transform:translateX(-1px);
+      box-shadow:0 0 0 1px rgba(0,0,0,0.35);
+      transition:opacity 120ms ease;
+    }
+    .markerDot{
+      position:absolute;top:50%;width:10px;height:10px;border-radius:999px;
+      background:rgba(233,238,245,0.95);
+      transform:translate(-5px,-50%);
+      pointer-events:none;
+      box-shadow:0 0 0 2px rgba(0,0,0,0.35);
+      transition:opacity 120ms ease;
+    }
+
+    .ticks{
+      display:flex;justify-content:space-between;
+      font-size:11px;color:rgba(154,167,182,0.85);
+      margin-top:7px;user-select:none;
+    }
+    .legend{
+      display:grid;grid-template-columns:repeat(5,1fr);
+      gap:8px;margin-top:10px;
+      font-size:11px;color:rgba(154,167,182,0.95);
+    }
+    .legend .item{display:flex;align-items:center;gap:7px;white-space:nowrap;}
+    .swatch{width:10px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,0.08);}
+
+    /* measuring state */
+    .scoreBar.measuring{filter:grayscale(1) saturate(0);opacity:0.55;}
+    .scoreBar.measuring .seg{opacity:0.7;}
     .scoreBar.measuring .markerLine,
-    .scoreBar.measuring .markerDot { opacity: 0; }
+    .scoreBar.measuring .markerDot{opacity:0;}
 
-    /* result highlighting */
-    .scoreBar.hasResult .seg { opacity: 0.35; filter: saturate(0.6); }
-    .scoreBar.hasResult .seg.active {
-      opacity: 1;
-      filter: saturate(1.1) brightness(1.08);
+    /* result highlight */
+    .scoreBar.hasResult .seg{opacity:0.35;filter:saturate(0.6);}
+    .scoreBar.hasResult .seg.active{
+      opacity:1;
+      filter:saturate(1.15) brightness(1.10);
+      transform:scaleY(1.02);
     }
 
     /* Result headline */
-    .headline {
-      font-size: 22px;
-      font-weight: 850;
-      margin-top: 12px;
-      line-height: 1.25;
-    }
-    .subline { margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .headline{font-size:22px;font-weight:850;margin-top:12px;line-height:1.25;}
+    .subline{margin-top:6px;font-size:12px;color:var(--muted);}
 
     /* Overlay */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(4,6,9,0.85);
-      backdrop-filter: blur(8px);
-      display: grid;
-      place-items: center;
-      padding: 22px;
-      z-index: 9999;
+    .overlay{
+      position:fixed;inset:0;
+      background:rgba(4,6,9,0.85);
+      backdrop-filter:blur(8px);
+      display:grid;place-items:center;
+      padding:22px;z-index:9999;
     }
-    .overlay .panel {
-      width: min(560px, 100%);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 18px;
-      background: linear-gradient(180deg, rgba(16,23,34,0.98), rgba(10,14,20,0.98));
-      box-shadow: var(--shadow);
+    .overlay .panel{
+      width:min(560px,100%);
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:18px;
+      background:linear-gradient(180deg, var(--panelTop), var(--panelBot));
+      box-shadow:var(--shadow);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
     }
-    .overlay .pill {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.03);
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 10px;
+    .overlay .pill{
+      display:inline-block;
+      padding:4px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.03);
+      color:var(--muted);
+      font-size:12px;
+      width:max-content;
     }
-    .overlay .title2 { margin: 0 0 8px; font-size: 22px; font-weight: 900; }
-    .overlay .subtitle2 { margin: 0 0 12px; color: rgba(233,238,245,0.88); line-height: 1.5; }
-    .overlay .fineprint { margin-top: 10px; font-size: 12px; color: var(--muted); }
-    .overlay .status { margin-top: 10px; font-size: 12px; color: rgba(255,255,255,0.80); }
+    .overlay .title2{margin:0;font-size:22px;font-weight:900;}
+    .overlay .subtitle2{margin:0;color:rgba(233,238,245,0.88);line-height:1.5;}
+    .overlay .fineprint{font-size:12px;color:var(--muted);}
+    .overlay .status{font-size:12px;color:rgba(255,255,255,0.80);}
+    .overlay .credits{
+      margin-top:6px;
+      font-size:11px;
+      color:rgba(154,167,182,0.75);
+      text-align:center;
+    }
   </style>
 </head>
 <body>
@@ -292,22 +290,25 @@
   <div id="overlay" class="overlay" role="dialog" aria-modal="true">
     <div class="panel">
       <div class="pill">MICROPHONE ACCESS REQUIRED</div>
-      <p class="title2">Breath Assessment (Novelty)</p>
+      <p class="title2">Alcohol Checker</p>
       <p class="subtitle2">
         Tap to enable the microphone. Then press <b>Measure</b> to start a 3-second assessment.
         <br><br>
-        <b>Important:</b> This is a novelty experience. It does <b>not</b> measure real breath odor and is not medical/diagnostic.
+        <b>Important:</b> Do not use this for medical/diagnostic purposes.
       </p>
       <button id="tapToStart" class="primary" style="width:100%;">Tap to Continue</button>
       <div class="fineprint">Works on HTTPS (or localhost). If prompted, allow microphone access.</div>
       <div class="status" id="overlayStatus"></div>
+
+      <!-- Requested credit line -->
+      <div class="credits">Created by Yuki A © 2026</div>
     </div>
   </div>
 
   <div class="container">
     <header>
-      <h1 class="title">Breath Assessment</h1>
-      <div class="badge">novelty • audio-based</div>
+      <h1 class="title"> Alcohol Checker</h1>
+      <div class="badge">Not for medical purposes</div>
     </header>
 
     <div class="grid">
@@ -336,9 +337,23 @@
         <div class="headline" id="result">Ready.</div>
         <div class="subline" id="detail">No measurement in progress.</div>
 
+        <!-- Big level display -->
+        <div class="levelCard" aria-label="Level result">
+          <div class="levelBig" id="levelBig">LEVEL —</div>
+          <div class="levelName" id="levelName">—</div>
+          <div class="levelMeta" id="levelMeta">Run a measurement to classify the level.</div>
+
+          <!-- Level 5 warning -->
+          <div class="dangerBanner" id="dangerBanner" role="alert" aria-live="assertive">
+            <p class="big">NO MORE DRINK</p>
+            <div class="sub">Warning condition detected. Please need help if needed</div>
+          </div>
+        </div>
+
+        <!-- Score bar -->
         <div class="scoreWrap" aria-label="Score bar">
           <div class="scoreHeader">
-            <div class="label">Odor score (joke)</div>
+            <div class="label"> Alcohol level </div>
             <div class="value" id="scoreValue">— / 100</div>
           </div>
 
@@ -375,8 +390,6 @@
         </p>
         <div class="sectionTitle" style="margin-top:14px;">Disclaimer</div>
         <p class="muted" style="margin-top:0;">
-          This score is generated from microphone audio features (loudness + “hissiness”) and includes randomness.
-          It is entertainment only and not a real odor measurement.
         </p>
       </div>
     </div>
@@ -416,8 +429,14 @@
     document.getElementById('seg2'),
     document.getElementById('seg3'),
     document.getElementById('seg4'),
-    document.getElementById('seg5')
+    document.getElementById('seg5'),
   ];
+
+  // Big level UI
+  const levelBig = document.getElementById('levelBig');
+  const levelName = document.getElementById('levelName');
+  const levelMeta = document.getElementById('levelMeta');
+  const dangerBanner = document.getElementById('dangerBanner');
 
   let audioCtx, analyser, stream, src;
   let timeData, freqData;
@@ -430,8 +449,19 @@
   let avgCentroid = 0;
   let centroidSamples = 0;
 
-  // Countdown timer handle
+  // Countdown timer
   let countdownTimer = null;
+
+  // Alarm management (so Stop can cancel)
+  let alarmCleanup = null;
+
+  const LEVELS = [
+    { idx: 0, label: "LEVEL 1", name: "Sober",        range: "0–19"  },
+    { idx: 1, label: "LEVEL 2", name: "Tipsy",         range: "20–39" },
+    { idx: 2, label: "LEVEL 3", name: "Buzzed",   range: "40–59" },
+    { idx: 3, label: "LEVEL 4", name: "Drunk",       range: "60–79" },
+    { idx: 4, label: "LEVEL 5", name: "Wasted",     range: "80–100"},
+  ];
 
   function clamp01(x) { return Math.max(0, Math.min(1, x)); }
 
@@ -456,14 +486,6 @@
     return den > 0 ? num / den : 0;
   }
 
-  function vibeText(score) {
-    if (score < 20) return "Low risk (joke)";
-    if (score < 40) return "Moderate (joke)";
-    if (score < 60) return "Noticeable (joke)";
-    if (score < 80) return "High (joke)";
-    return "Severe (joke)";
-  }
-
   function setScoreUI(score) {
     scoreValue.textContent = `${score} / 100`;
     const s = Math.max(0, Math.min(100, score));
@@ -478,13 +500,16 @@
     scoreBar.classList.remove('hasResult');
   }
 
+  function scoreToLevelIndex(score) {
+    return Math.min(4, Math.floor(Math.max(0, Math.min(99.999, score)) / 20));
+  }
+
   function highlightSegmentForScore(score) {
     clearSegmentHighlight();
-    // Determine segment index 0..4
-    // 0: 0-19, 1: 20-39, 2: 40-59, 3: 60-79, 4: 80-100
-    const idx = Math.min(4, Math.floor(Math.max(0, Math.min(99.999, score)) / 20));
+    const idx = scoreToLevelIndex(score);
     scoreBar.classList.add('hasResult');
     segEls[idx].classList.add('active');
+    return idx;
   }
 
   function setMeasuringUI(isMeasuring) {
@@ -492,6 +517,7 @@
       scoreBar.classList.add('measuring');
       countdownPill.classList.remove('hidden');
       countHint.textContent = "Exhale steadily until the countdown ends.";
+      dangerBanner.classList.remove('show');
     } else {
       scoreBar.classList.remove('measuring');
       countdownPill.classList.add('hidden');
@@ -500,7 +526,6 @@
   }
 
   function startCountdown(seconds) {
-    // Clear any existing countdown
     if (countdownTimer) clearInterval(countdownTimer);
 
     const start = performance.now();
@@ -516,7 +541,6 @@
     update();
     countdownTimer = setInterval(update, 100);
 
-    // Stop timer slightly after completion
     setTimeout(() => {
       if (countdownTimer) {
         clearInterval(countdownTimer);
@@ -533,6 +557,188 @@
     let score = (strength * 55) + (hiss * 35) + ((strength + hiss) * 10 * spice);
     score = Math.round(Math.max(0, Math.min(100, score)));
     return score;
+  }
+
+  function setLevelUI(levelIdx, score) {
+    const L = LEVELS[levelIdx];
+    levelBig.textContent = `${L.label}`;
+    levelName.textContent = `${L.name}`;
+    levelMeta.textContent = `Classification range: ${L.range} • Score: ${score}/100`;
+
+    if (levelIdx === 4) dangerBanner.classList.add('show');
+    else dangerBanner.classList.remove('show');
+  }
+
+  function resetLevelUI() {
+    levelBig.textContent = "LEVEL —";
+    levelName.textContent = "—";
+    levelMeta.textContent = "Run a measurement to classify the level.";
+    dangerBanner.classList.remove('show');
+  }
+
+  // ---- Alarm (scary + longer) with STOP support ----
+  function stopAlarm() {
+    try { alarmCleanup?.(); } catch {}
+    alarmCleanup = null;
+  }
+
+  function playAlarmIfLevel5(levelIdx) {
+    if (levelIdx !== 4) return;
+    if (!audioCtx) return;
+
+    // Stop any previous alarm
+    stopAlarm();
+
+    // Try resume (some browsers may ignore)
+    audioCtx.resume?.().catch?.(() => {});
+
+    const t0 = audioCtx.currentTime;
+    const duration = 5.0; // longer
+    const tEndAlarm = t0 + duration;
+
+    // Master gain (keep safe)
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.0001, t0);
+    master.gain.exponentialRampToValueAtTime(0.14, t0 + 0.08);
+    master.gain.setValueAtTime(0.14, tEndAlarm - 0.25);
+    master.gain.exponentialRampToValueAtTime(0.0001, tEndAlarm);
+
+    // Waveshaper (harshness)
+    const waveshaper = audioCtx.createWaveShaper();
+    waveshaper.curve = (() => {
+      const n = 4096;
+      const curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / (n - 1) - 1;
+        curve[i] = Math.tanh(2.2 * x);
+      }
+      return curve;
+    })();
+    waveshaper.oversample = "4x";
+
+    // Feedback delay (small “room” feel)
+    const delay = audioCtx.createDelay(0.35);
+    delay.delayTime.value = 0.18;
+    const fb = audioCtx.createGain();
+    fb.gain.value = 0.28;
+    delay.connect(fb);
+    fb.connect(delay);
+
+    // Tone: detuned saws
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    osc1.type = "sawtooth";
+    osc2.type = "sawtooth";
+    osc2.detune.setValueAtTime(18, t0); // beating
+
+    // Vibrato (LFO -> freq)
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(5.5, t0);
+    lfoGain.gain.setValueAtTime(22, t0);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc1.frequency);
+    lfoGain.connect(osc2.frequency);
+
+    // Tremolo (LFO -> master gain)
+    const trem = audioCtx.createOscillator();
+    const tremGain = audioCtx.createGain();
+    trem.type = "sine";
+    trem.frequency.setValueAtTime(8.0, t0);
+    tremGain.gain.setValueAtTime(0.05, t0);
+    trem.connect(tremGain);
+    tremGain.connect(master.gain);
+
+    // Dark sweep (down then up)
+    osc1.frequency.setValueAtTime(220, t0);
+    osc2.frequency.setValueAtTime(220, t0);
+    osc1.frequency.linearRampToValueAtTime(120, t0 + 1.8);
+    osc2.frequency.linearRampToValueAtTime(120, t0 + 1.8);
+    osc1.frequency.linearRampToValueAtTime(180, t0 + 3.6);
+    osc2.frequency.linearRampToValueAtTime(180, t0 + 3.6);
+
+    // Filtered noise layer
+    const noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * duration), audioCtx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuf;
+
+    const noiseFilter = audioCtx.createBiquadFilter();
+    noiseFilter.type = "bandpass";
+    noiseFilter.frequency.setValueAtTime(900, t0);
+    noiseFilter.Q.setValueAtTime(0.9, t0);
+    noiseFilter.frequency.linearRampToValueAtTime(600, t0 + 2.5);
+    noiseFilter.frequency.linearRampToValueAtTime(1100, t0 + 5.0);
+
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.0001, t0);
+    noiseGain.gain.exponentialRampToValueAtTime(0.06, t0 + 0.12);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, tEndAlarm);
+
+    // Mix routing
+    const toneMix = audioCtx.createGain();
+    toneMix.gain.value = 0.9;
+
+    osc1.connect(toneMix);
+    osc2.connect(toneMix);
+
+    toneMix.connect(waveshaper);
+    waveshaper.connect(master);
+
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(master);
+
+    // Delay send
+    master.connect(delay);
+    delay.connect(audioCtx.destination);
+    master.connect(audioCtx.destination);
+
+    // Start
+    lfo.start(t0);
+    trem.start(t0);
+    osc1.start(t0);
+    osc2.start(t0);
+    noise.start(t0);
+
+    // Stop (scheduled)
+    lfo.stop(tEndAlarm);
+    trem.stop(tEndAlarm);
+    osc1.stop(tEndAlarm);
+    osc2.stop(tEndAlarm);
+    noise.stop(tEndAlarm);
+
+    // Cleanup for STOP button
+    alarmCleanup = () => {
+      const now = audioCtx.currentTime;
+      try { master.gain.cancelScheduledValues(now); } catch {}
+      try { master.gain.setValueAtTime(0.0001, now); } catch {}
+      // Stop nodes immediately if possible
+      [lfo, trem, osc1, osc2, noise].forEach(n => {
+        try { n.stop(now); } catch {}
+      });
+      // Disconnect
+      [noiseGain, noiseFilter, noise, toneMix, waveshaper, master, delay, fb, lfoGain, tremGain].forEach(n => {
+        try { n.disconnect(); } catch {}
+      });
+    };
+  }
+
+  // Unlock audio output (tiny silent blip). Helps on some mobile browsers.
+  function unlockAudioOutput() {
+    if (!audioCtx) return;
+    audioCtx.resume?.().catch?.(() => {});
+    try {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      g.gain.value = 0.00001; // effectively silent
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + 0.02);
+    } catch {}
   }
 
   function loop() {
@@ -562,11 +768,15 @@
         setMeasuringUI(false);
         setScoreUI(score);
 
-        // Highlight corresponding level
-        highlightSegmentForScore(score);
+        // Highlight segment and set level
+        const levelIdx = highlightSegmentForScore(score);
+        setLevelUI(levelIdx, score);
 
         result.textContent = `Assessment Complete: ${score}/100`;
-        detail.textContent = `${vibeText(score)} • peak=${peakRms.toFixed(3)} • hiss≈${Math.round(meanCentroid)} Hz`;
+        detail.textContent = `peak=${peakRms.toFixed(3)} • hiss≈${Math.round(meanCentroid)} Hz`;
+
+        // Level 5: scary, longer alarm
+        playAlarmIfLevel5(levelIdx);
 
         measureBtn.disabled = false;
       }
@@ -605,8 +815,11 @@
   function startMeasure3s() {
     if (!audioCtx || !analyser || measuring) return;
 
-    // Reset previous result emphasis
+    // Stop any alarm from last run
+    stopAlarm();
+
     clearSegmentHighlight();
+    resetLevelUI();
 
     measuring = true;
     tEnd = performance.now() + 3000;
@@ -614,7 +827,6 @@
     avgCentroid = 0;
     centroidSamples = 0;
 
-    // UI changes
     setMeasuringUI(true);
     startCountdown(3);
 
@@ -622,11 +834,13 @@
     detail.textContent = "Exhale steadily for 3 seconds.";
     measureBtn.disabled = true;
 
-    // Score text during measurement
     scoreValue.textContent = "— / 100";
   }
 
   function stopAll() {
+    // Stop alarm immediately
+    stopAlarm();
+
     if (rafId) cancelAnimationFrame(rafId);
     rafId = null;
 
@@ -653,12 +867,12 @@
     scoreValue.textContent = "— / 100";
     setScoreUI(0);
     clearSegmentHighlight();
+    resetLevelUI();
 
     micState.textContent = "Microphone: off";
     stopBtn.disabled = true;
     measureBtn.disabled = true;
 
-    // Bring overlay back to re-enable mic
     overlay.style.display = "grid";
     overlayStatus.textContent = "";
     tapToStart.disabled = false;
@@ -673,14 +887,18 @@
 
     try {
       await startMic();
+
+      // Unlock audio output right after user gesture
+      unlockAudioOutput();
+
       overlay.style.display = "none";
 
-      // Ready state (no auto measure)
       result.textContent = "Ready.";
       detail.textContent = "Press “Measure” to start.";
       setScoreUI(0);
       scoreValue.textContent = "— / 100";
       clearSegmentHighlight();
+      resetLevelUI();
       setMeasuringUI(false);
 
     } catch (err) {
@@ -696,12 +914,16 @@
   stopBtn.addEventListener('click', stopAll);
 
   window.addEventListener('pagehide', () => {
-    try { if (stream) stream.getTracks().forEach(t => t.stop()); } catch {}
+    try {
+      stopAlarm();
+      if (stream) stream.getTracks().forEach(t => t.stop());
+    } catch {}
   });
 
-  // Init UI
+  // Init
   setScoreUI(0);
   setMeasuringUI(false);
+  resetLevelUI();
 })();
 </script>
 </body>
